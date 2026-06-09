@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfoton — ASCII Webcam</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#e8e8e8;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  font-family:'SF Mono','Courier New','Liberation Mono',monospace;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased
+}
+#container{
+  background:#fff;
+  box-shadow:0 4px 60px rgba(0,0,0,.08);
+  line-height:0;
+  position:relative;
+  display:none
+}
+video{display:none}
+pre{
+  font-family:inherit;
+  line-height:1;
+  color:#000;
+  background:#fff;
+  white-space:pre;
+  letter-spacing:0;
+  font-kerning:none
+}
+#overlay{
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2rem;
+  background:#fff;
+  z-index:10
+}
+#overlay h1{
+  font-size:1rem;
+  font-weight:400;
+  text-transform:uppercase;
+  letter-spacing:.15em;
+  color:#999
+}
+#overlay button{
+  font-family:inherit;
+  font-size:.85rem;
+  text-transform:uppercase;
+  letter-spacing:.15em;
+  padding:.75rem 2rem;
+  background:#000;
+  color:#fff;
+  border:0;
+  cursor:pointer;
+  transition:opacity .2s
+}
+#overlay button:hover{opacity:.7}
+#overlay p.note{
+  font-size:.7rem;
+  color:#bbb;
+  margin-top:-1rem
+}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <h1>Webcam Alfoton</h1>
+  <button id="start">Avvia</button>
+  <p class="note">Servono Firefox o un server locale (file:// non funziona su Chrome)</p>
+</div>
+
+<div id="container">
+  <video id="video" autoplay playsinline muted></video>
+  <pre id="ascii"></pre>
+</div>
+
+<script>
+const CHARS = '@MW%#&*o=-:. ';
+
+const video = document.getElementById('video');
+const ascii = document.getElementById('ascii');
+const overlay = document.getElementById('overlay');
+const container = document.getElementById('container');
+const startBtn = document.getElementById('start');
+
+const sample = document.createElement('canvas');
+const sampleCtx = sample.getContext('2d');
+
+const COLS = 120;
+let ROWS = 0;
+let running = false;
+let ratio = 0.6;
+
+function measureCharRatio() {
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;visibility:hidden;font-family:inherit;font-size:100px;line-height:1;letter-spacing:0';
+  el.textContent = 'M';
+  document.body.appendChild(el);
+  ratio = el.offsetWidth / 100;
+  document.body.removeChild(el);
+}
+
+function calcFontSize() {
+  const maxW = window.innerWidth * .92;
+  const maxH = window.innerHeight * .92;
+  const fromW = maxW / (COLS * ratio);
+  const fromH = maxH / ROWS;
+  return Math.floor(Math.min(fromW, fromH));
+}
+
+function resize() {
+  if (!ROWS) return;
+  ascii.style.fontSize = calcFontSize() + 'px';
+}
+
+function process() {
+  if (!running) return;
+  sampleCtx.drawImage(video, 0, 0, COLS, ROWS);
+  const d = sampleCtx.getImageData(0, 0, COLS, ROWS).data;
+  let out = '';
+  const n = CHARS.length - 1;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const i = (y * COLS + x) << 2;
+      const lum = .299 * d[i] + .587 * d[i+1] + .114 * d[i+2];
+      out += CHARS[Math.floor(lum / 255 * n)];
+    }
+    out += '\n';
+  }
+  ascii.textContent = out;
+  requestAnimationFrame(process);
+}
+
+async function start() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}});
+    video.srcObject = stream;
+    await video.play();
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    ROWS = Math.round(COLS * (vh / vw) * .55);
+
+    sample.width = COLS;
+    sample.height = ROWS;
+
+    overlay.style.display = 'none';
+    container.style.display = 'block';
+
+    measureCharRatio();
+    resize();
+    window.addEventListener('resize', resize);
+
+    running = true;
+    process();
+  } catch (err) {
+    overlay.innerHTML = '<h1 style="color:#c00">Errore</h1><p>' + err.message + '</p><p class="note" style="margin-top:1rem">Prova con Firefox, o apri il file con un server locale.</p>';
+  }
+}
+
+startBtn.addEventListener('click', start);
+</script>
+</body>
+</html>
