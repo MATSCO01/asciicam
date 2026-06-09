@@ -68,6 +68,23 @@ body{
   border:1px solid var(--text-bright)
 }
 #themeBtn:hover{opacity:.6}
+#panelToggle{
+  position:fixed;
+  right:0;top:50%;
+  transform:translateY(-50%);
+  z-index:20;
+  font-family:inherit;
+  font-size:.7rem;
+  background:var(--panel-bg);
+  color:var(--text-dim);
+  border:1px solid var(--panel-border);
+  border-right:0;
+  padding:8px 6px;
+  cursor:pointer;
+  display:none;
+  border-radius:4px 0 0 4px
+}
+#panelToggle:hover{color:var(--text-bright)}
 #container{
   line-height:0;
   position:relative;
@@ -114,8 +131,7 @@ video{display:none}
 .scale-row{
   display:flex;
   align-items:center;
-  gap:6px;
-  margin-bottom:-4px
+  gap:6px
 }
 .scale-btn{
   font-family:inherit;
@@ -207,54 +223,139 @@ pre{
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:2rem;
   background:var(--overlay-bg);
   z-index:10
 }
+#overlay::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0,rgba(0,0,0,.06) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;
+  z-index:1
+}
+#overlay::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 100px rgba(0,0,0,.6);
+  pointer-events:none;
+  z-index:2
+}
+.overlay-inner{
+  position:relative;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:1.8rem;
+  padding:2.5rem 3rem;
+  border:1px solid var(--overlay-fg);
+  background:var(--overlay-bg);
+  min-width:420px
+}
 #overlay h1{
-  font-size:1.1rem;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.2em;
+  font-size:1.6rem;
+  font-weight:400;
+  letter-spacing:0;
   color:var(--overlay-fg);
-  text-shadow:0 0 8px var(--overlay-fg)
+  text-shadow:0 0 6px var(--overlay-fg);
+  font-family:inherit
+}
+#overlay h1::before{content:'> ';opacity:.5}
+#overlay h1::after{
+  content:'▌';
+  animation:blink 1s steps(2) infinite;
+  margin-left:.1em
+}
+@keyframes blink{50%{opacity:0}}
+.term-line{
+  font-size:.65rem;
+  color:var(--overlay-muted);
+  letter-spacing:.05em;
+  line-height:1.6;
+  opacity:.7
+}
+.term-line span{color:var(--overlay-fg);opacity:.8}
+#overlay .choices{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  width:100%
 }
 #overlay button{
   font-family:inherit;
-  font-size:.8rem;
-  text-transform:uppercase;
+  font-size:.7rem;
   letter-spacing:.15em;
-  padding:.75rem 2rem;
+  padding:.7rem 0;
   background:transparent;
   color:var(--overlay-fg);
+  border:0;
+  cursor:pointer;
+  flex:1;
+  text-align:center;
   border:1px solid var(--overlay-border);
-  cursor:pointer
+  transition:none
 }
-#overlay button:hover{background:var(--overlay-border)}
-.choices{display:flex;align-items:center;gap:1rem}
-.choices span{color:var(--overlay-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
-#overlay p.note{
+#overlay button:hover{
+  background:var(--overlay-fg);
+  color:var(--overlay-bg)
+}
+.choices .sep{color:var(--overlay-muted);font-size:.65rem;opacity:.4}
+.term-prompt{
   font-size:.65rem;
   color:var(--overlay-muted);
-  margin-top:-1rem
+  letter-spacing:.05em;
+  display:flex;
+  align-items:center;
+  gap:.5em;
+  width:100%;
+  padding-top:.5rem;
+  border-top:1px solid var(--overlay-border)
+}
+.term-prompt .prompt{color:var(--overlay-fg);opacity:.7}
+.term-prompt .cursor{
+  display:inline-block;
+  width:.5em;
+  height:1em;
+  background:var(--overlay-fg);
+  animation:blink 1s steps(2) infinite
+}
+#overlay p.note{
+  position:absolute;
+  bottom:2rem;
+  font-size:.5rem;
+  color:var(--overlay-muted);
+  letter-spacing:.15em;
+  z-index:3;
+  opacity:.4
 }
 </style>
 </head>
 <body>
 
 <div id="overlay">
-  <h1>Webcam Alfoton</h1>
-  <div class="choices">
-    <button id="start">Webcam</button>
-    <span>o</span>
-    <button id="photoBtn">Carica foto</button>
+  <div class="overlay-inner">
+    <h1>ALFOTON</h1>
+    <div class="term-line">initializing <span>webcam module</span> · v1.0</div>
+    <div class="choices">
+      <button id="start">WEBCAM</button>
+      <span class="sep">//</span>
+      <button id="photoBtn">LOAD FILE</button>
+    </div>
+    <div class="term-prompt">
+      <span class="prompt">$</span>
+      <span>select input source</span>
+      <span class="cursor"></span>
+    </div>
   </div>
-  <p class="note">Servono Firefox o un server locale (file:// non funziona su Chrome)</p>
+  <p class="note">firefox recommended · local server required for chrome</p>
 </div>
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 
 <button id="backBtn">← Indietro</button>
 <button id="themeBtn">☾</button>
+<button id="panelToggle">◀</button>
 
 <div id="container">
   <video id="video" autoplay playsinline muted></video>
@@ -263,10 +364,8 @@ pre{
 
 <div class="panel" id="panel">
   <div id="resizeHandle"></div>
-  <div class="scale-row">
-    <button class="scale-btn" id="zoomOut">−</button>
-    <span class="scale-val" id="scaleVal">100%</span>
-    <button class="scale-btn" id="zoomIn">+</button>
+  <div style="display:flex;justify-content:flex-end">
+    <button class="scale-btn" id="closePanel" style="font-size:.65rem;width:auto;padding:2px 8px">✕</button>
   </div>
   <div class="sec">
     <span class="sec-label">Effetto</span>
@@ -277,6 +376,7 @@ pre{
       <button class="chip" data-effect="random">Casuali</button>
       <button class="chip" data-effect="real">Reali</button>
       <button class="chip" data-effect="white-on-black">B/N su N</button>
+      <button class="chip" data-effect="emoji">Emoticon</button>
     </div>
   </div>
 
@@ -320,6 +420,12 @@ pre{
   <div class="sec">
     <button class="sec-btn" id="pauseBtn">Pausa</button>
   </div>
+
+  <div class="scale-row" style="margin-top:auto;justify-content:center">
+    <button class="scale-btn" id="zoomOut">−</button>
+    <span class="scale-val" id="scaleVal">100%</span>
+    <button class="scale-btn" id="zoomIn">+</button>
+  </div>
 </div>
 
 <script>
@@ -339,13 +445,15 @@ const backBtn = document.getElementById('backBtn');
 const sample = document.createElement('canvas');
 const sampleCtx = sample.getContext('2d');
 
+const EMOJI_CHARS = '🌑🌚🌘🌗🌖🌕🌝🌞';
 const EFFECTS = {
   'crt-green':   { name:'CRT Verde',       bg:'#000', fg:'#0f0', scan:true,  glow:'0 0 4px rgba(0,255,0,.4)',  mode:'gray' },
   'crt-amber':   { name:'CRT Ambra',       bg:'#000', fg:'#f80', scan:true,  glow:'0 0 4px rgba(255,136,0,.4)', mode:'gray' },
   'bw':          { name:'Bianco e nero',    bg:'#fff', fg:'#000', scan:false, glow:'none',                       mode:'gray' },
   'random':      { name:'Colori casuali',   bg:'#fff', fg:'#000', scan:false, glow:'none',                       mode:'rand' },
   'real':        { name:'Colori reali',     bg:'#000', fg:'#fff', scan:false, glow:'none',                       mode:'real' },
-  'white-on-black': { name:'Bianco su nero',bg:'#000', fg:'#fff', scan:false, glow:'none',                       mode:'gray' },
+  'white-on-black': { name:'B/N su N',      bg:'#000', fg:'#fff', scan:false, glow:'none',                       mode:'gray' },
+  'emoji':       { name:'Emoticon',         bg:'#222', fg:'#fff', scan:false, glow:'none',                       mode:'emoji' },
 };
 
 let cols = 120;
@@ -375,7 +483,8 @@ function measureCharRatio() {
 }
 
 function calcFontSize() {
-  const maxW = window.innerWidth * .92;
+  const pad = parseInt(document.body.style.paddingRight) || 0;
+  const maxW = (window.innerWidth - pad) * .92;
   const maxH = window.innerHeight * .92;
   const fromW = maxW / (cols * ratio);
   const fromH = maxH / ROWS;
@@ -385,6 +494,7 @@ function calcFontSize() {
 function resize() {
   if (!ROWS) return;
   ascii.style.fontSize = calcFontSize() + 'px';
+  updateBodyPad();
 }
 
 function applyEffect() {
@@ -418,7 +528,9 @@ function renderImageData(d) {
   const e = EFFECTS[currentEffect];
   const n = CHARS.length - 1;
 
-  if (e.mode === 'gray') {
+  if (e.mode === 'gray' || e.mode === 'emoji') {
+    const chars = e.mode === 'emoji' ? EMOJI_CHARS : CHARS;
+    const m = chars.length - 1;
     let out = '';
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < cols; x++) {
@@ -428,7 +540,7 @@ function renderImageData(d) {
         lum = lum / 255 + brightnessVal;
         if (invert) lum = 1 - lum;
         lum = Math.min(1, Math.max(0, (lum - .5) * contrastVal + .5));
-        out += CHARS[Math.floor(lum * n)];
+        out += chars[Math.floor(lum * m)];
       }
       out += '\n';
     }
@@ -486,10 +598,29 @@ function process(now) {
   requestAnimationFrame(process);
 }
 
+const panelToggle = document.getElementById('panelToggle');
+
+function updateBodyPad() {
+  document.body.style.paddingRight = panel.style.display !== 'none' && panel.style.display !== '' ? panel.offsetWidth + 'px' : '';
+}
+
+function hidePanel() {
+  panel.style.display = 'none';
+  updateBodyPad();
+  panelToggle.style.display = 'block';
+  resize();
+}
+
+function showPanel() {
+  panel.style.display = 'flex';
+  updateBodyPad();
+  panelToggle.style.display = 'none';
+  resize();
+}
 function showContainer() {
   overlay.style.display = 'none';
   container.style.display = 'block';
-  panel.style.display = 'flex';
+  showPanel();
   backBtn.style.display = 'block';
   applyEffect();
   measureCharRatio();
@@ -552,6 +683,8 @@ backBtn.addEventListener('click', () => {
   photoImage = null;
   container.style.display = 'none';
   panel.style.display = 'none';
+  panelToggle.style.display = 'none';
+  updateBodyPad();
   backBtn.style.display = 'none';
   overlay.style.display = '';
   window.removeEventListener('resize', resize);
@@ -613,7 +746,7 @@ document.getElementById('colsSlider').addEventListener('input', function() {
 // Saturation
 document.getElementById('saturation').addEventListener('input', function() {
   saturationVal = this.value / 100;
-  if (EFFECTS[currentEffect].mode !== 'gray') redraw();
+  if (EFFECTS[currentEffect].mode === 'real' || EFFECTS[currentEffect].mode === 'rand') redraw();
 });
 
 // Panel zoom
@@ -624,6 +757,9 @@ document.getElementById('zoomIn').addEventListener('click', () => {
   panel.style.setProperty('--panel-scale', panelScale / 100);
   scaleValEl.textContent = panelScale + '%';
 });
+document.getElementById('closePanel').addEventListener('click', hidePanel);
+panelToggle.addEventListener('click', showPanel);
+
 document.getElementById('zoomOut').addEventListener('click', () => {
   panelScale = Math.max(60, panelScale - 10);
   panel.style.setProperty('--panel-scale', panelScale / 100);
@@ -641,6 +777,7 @@ handle.addEventListener('mousedown', (e) => {
   const onMove = (ev) => {
     const w = Math.min(420, Math.max(180, resizeW - (ev.clientX - resizeStart)));
     panel.style.width = w + 'px';
+    document.body.style.paddingRight = w + 'px';
   };
   const onUp = () => {
     document.body.style.cursor = '';
