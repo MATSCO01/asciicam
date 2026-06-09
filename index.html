@@ -7,59 +7,135 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  background:#e8e8e8;
+  background:#111;
   display:flex;
   justify-content:center;
   align-items:center;
   min-height:100vh;
   font-family:'SF Mono','Courier New','Liberation Mono',monospace;
-  overflow:hidden;
-  -webkit-font-smoothing:antialiased
+  overflow:hidden
 }
-#container{
-  background:#fff;
-  box-shadow:0 4px 60px rgba(0,0,0,.08);
-  line-height:0;
-  position:relative;
-  display:none
-}
-video{display:none}
-.controls{
+#backBtn{
   position:fixed;
-  bottom:24px;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:.75rem;
-  text-transform:uppercase;
-  letter-spacing:.1em;
-  color:#999;
-  z-index:20;
-  background:rgba(255,255,255,.9);
-  padding:8px 16px;
-  border-radius:4px
-}
-.controls input{width:120px}
-.controls button{
+  top:16px;
+  left:16px;
+  z-index:30;
   font-family:inherit;
   font-size:.7rem;
   text-transform:uppercase;
   letter-spacing:.1em;
-  background:#000;
-  color:#fff;
+  background:transparent;
+  color:#666;
   border:0;
-  padding:4px 12px;
+  padding:6px 12px;
   cursor:pointer;
-  border-radius:2px
+  display:none
 }
+#backBtn:hover{color:#fff}
+#container{
+  line-height:0;
+  position:relative;
+  display:none
+}
+#container.scanlines::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;
+  z-index:5
+}
+video{display:none}
+#resizeHandle{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:4px;
+  cursor:ew-resize;
+  z-index:25
+}
+#resizeHandle:hover{background:rgba(255,255,255,.15)}
+.panel{
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  width:210px;
+  min-width:180px;
+  max-width:420px;
+  background:rgba(0,0,0,.92);
+  border-left:1px solid rgba(255,255,255,.06);
+  z-index:20;
+  padding:20px 14px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  display:none
+}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1)}
+.sec{display:flex;flex-direction:column;gap:5px}
+.sec-label{
+  font-size:.6rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#555
+}
+.chips{display:flex;gap:3px;flex-wrap:wrap}
+.chip{
+  font-family:inherit;
+  font-size:.55rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  background:transparent;
+  color:#555;
+  border:1px solid rgba(255,255,255,.08);
+  padding:3px 7px;
+  cursor:pointer;
+  white-space:nowrap
+}
+.chip:hover{color:#aaa;border-color:rgba(255,255,255,.2)}
+.chip.active{color:#fff;border-color:rgba(255,255,255,.4)}
+.sec input[type=range]{
+  width:100%;
+  accent-color:#888;
+  height:4px
+}
+.sec input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#888;cursor:pointer}
+.sec input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#888;cursor:pointer;border:0}
+.tog{
+  font-family:inherit;
+  font-size:.55rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  background:transparent;
+  color:#555;
+  border:1px solid rgba(255,255,255,.08);
+  padding:4px 10px;
+  cursor:pointer
+}
+.tog:hover{color:#aaa}
+.tog.on{color:#fff;border-color:rgba(255,255,255,.4)}
+.tog-row{display:flex;gap:4px}
+.sec-btn{
+  font-family:inherit;
+  font-size:.6rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  background:transparent;
+  color:#ccc;
+  border:1px solid rgba(255,255,255,.15);
+  padding:5px 12px;
+  cursor:pointer;
+  width:100%
+}
+.sec-btn:hover{background:rgba(255,255,255,.06)}
 pre{
   font-family:inherit;
   font-weight:bold;
   line-height:1;
-  color:#000;
-  background:#fff;
   white-space:pre;
   letter-spacing:0;
   font-kerning:none
@@ -72,34 +148,34 @@ pre{
   align-items:center;
   justify-content:center;
   gap:2rem;
-  background:#fff;
+  background:#111;
   z-index:10
 }
 #overlay h1{
-  font-size:1rem;
-  font-weight:400;
+  font-size:1.1rem;
+  font-weight:700;
   text-transform:uppercase;
-  letter-spacing:.15em;
-  color:#999
+  letter-spacing:.2em;
+  color:#0f0;
+  text-shadow:0 0 8px rgba(0,255,0,.5)
 }
 #overlay button{
   font-family:inherit;
-  font-size:.85rem;
+  font-size:.8rem;
   text-transform:uppercase;
   letter-spacing:.15em;
   padding:.75rem 2rem;
-  background:#000;
-  color:#fff;
-  border:0;
-  cursor:pointer;
-  transition:opacity .2s
+  background:transparent;
+  color:#0f0;
+  border:1px solid rgba(0,255,0,.3);
+  cursor:pointer
 }
-#overlay button:hover{opacity:.7}
+#overlay button:hover{background:rgba(0,255,0,.1)}
 .choices{display:flex;align-items:center;gap:1rem}
-.choices span{color:#ccc;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
+.choices span{color:#0a0;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
 #overlay p.note{
-  font-size:.7rem;
-  color:#bbb;
+  font-size:.65rem;
+  color:#0a0;
   margin-top:-1rem
 }
 </style>
@@ -117,38 +193,111 @@ pre{
 </div>
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 
+<button id="backBtn">← Indietro</button>
+
 <div id="container">
   <video id="video" autoplay playsinline muted></video>
   <pre id="ascii"></pre>
-  <div class="controls">
-    <label for="contrast">Contrasto</label>
+</div>
+
+<div class="panel" id="panel">
+  <div id="resizeHandle"></div>
+  <div class="sec">
+    <span class="sec-label">Effetto</span>
+    <div class="chips" id="effectChips">
+      <button class="chip active" data-effect="crt-green">Verde</button>
+      <button class="chip" data-effect="crt-amber">Ambra</button>
+      <button class="chip" data-effect="bw">B/N</button>
+      <button class="chip" data-effect="random">Casuali</button>
+      <button class="chip" data-effect="real">Reali</button>
+      <button class="chip" data-effect="white-on-black">B/N su N</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Luminosità</span>
+    <input type="range" id="brightness" min="0" max="200" value="100">
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Contrasto</span>
     <input type="range" id="contrast" min="0" max="300" value="100">
-    <button id="pauseBtn">Pausa</button>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Colonne</span>
+    <input type="range" id="colsSlider" min="60" max="200" value="120">
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Saturazione</span>
+    <input type="range" id="saturation" min="0" max="200" value="100">
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">FPS</span>
+    <div class="chips" id="fpsChips">
+      <button class="chip" data-fps="60">60</button>
+      <button class="chip active" data-fps="30">30</button>
+      <button class="chip" data-fps="15">15</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Opzioni</span>
+    <div class="tog-row">
+      <button class="tog" id="mirrorBtn">Specchia</button>
+      <button class="tog" id="invertBtn">Inverti</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <button class="sec-btn" id="pauseBtn">Pausa</button>
   </div>
 </div>
 
 <script>
 const CHARS = '@MW%#&*o=-:. ';
-const COLS = 120;
 
 const video = document.getElementById('video');
 const ascii = document.getElementById('ascii');
 const overlay = document.getElementById('overlay');
 const container = document.getElementById('container');
+const panel = document.getElementById('panel');
 const startBtn = document.getElementById('start');
 const pauseBtn = document.getElementById('pauseBtn');
 const photoBtn = document.getElementById('photoBtn');
 const fileInput = document.getElementById('fileInput');
+const backBtn = document.getElementById('backBtn');
 
 const sample = document.createElement('canvas');
 const sampleCtx = sample.getContext('2d');
 
+const EFFECTS = {
+  'crt-green':   { name:'CRT Verde',       bg:'#000', fg:'#0f0', scan:true,  glow:'0 0 4px rgba(0,255,0,.4)',  mode:'gray' },
+  'crt-amber':   { name:'CRT Ambra',       bg:'#000', fg:'#f80', scan:true,  glow:'0 0 4px rgba(255,136,0,.4)', mode:'gray' },
+  'bw':          { name:'Bianco e nero',    bg:'#fff', fg:'#000', scan:false, glow:'none',                       mode:'gray' },
+  'random':      { name:'Colori casuali',   bg:'#fff', fg:'#000', scan:false, glow:'none',                       mode:'rand' },
+  'real':        { name:'Colori reali',     bg:'#000', fg:'#fff', scan:false, glow:'none',                       mode:'real' },
+  'white-on-black': { name:'Bianco su nero',bg:'#000', fg:'#fff', scan:false, glow:'none',                       mode:'gray' },
+};
+
+let cols = 120;
 let ROWS = 0;
 let running = false;
 let ratio = 0.6;
+let brightnessVal = 0;
 let contrastVal = 1;
+let saturationVal = 1;
+let fpsLimit = 30;
+let mirror = false;
+let invert = false;
 let mode = null;
 let photoImage = null;
+let currentEffect = 'crt-green';
+let lastFrameTime = 0;
+let sourceW = 0;
+let sourceH = 0;
 
 function measureCharRatio() {
   const el = document.createElement('pre');
@@ -162,7 +311,7 @@ function measureCharRatio() {
 function calcFontSize() {
   const maxW = window.innerWidth * .92;
   const maxH = window.innerHeight * .92;
-  const fromW = maxW / (COLS * ratio);
+  const fromW = maxW / (cols * ratio);
   const fromH = maxH / ROWS;
   return Math.floor(Math.min(fromW, fromH));
 }
@@ -172,25 +321,101 @@ function resize() {
   ascii.style.fontSize = calcFontSize() + 'px';
 }
 
-function render() {
-  const d = sampleCtx.getImageData(0, 0, COLS, ROWS).data;
-  let out = '';
-  const n = CHARS.length - 1;
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const i = (y * COLS + x) << 2;
-      let lum = .299 * d[i] + .587 * d[i+1] + .114 * d[i+2];
-      lum = Math.min(255, Math.max(0, (lum - 128) * contrastVal + 128));
-      out += CHARS[Math.floor(lum / 255 * n)];
-    }
-    out += '\n';
-  }
-  ascii.textContent = out;
+function applyEffect() {
+  const e = EFFECTS[currentEffect];
+  Object.assign(ascii.style, { background: e.bg, color: e.fg, textShadow: e.glow });
+  container.classList.toggle('scanlines', e.scan);
 }
 
-function process() {
+function calcROWS(srcW, srcH) {
+  return Math.round(cols * (srcH / srcW) * .55);
+}
+
+function resizeCanvas() {
+  sample.width = cols;
+  sample.height = ROWS;
+}
+
+function redraw() {
+  if (mode === 'photo' && photoImage) {
+    sampleCtx.drawImage(photoImage, 0, 0, cols, ROWS);
+    render();
+  } else if (mode === 'webcam') {
+    if (video.readyState >= 2) {
+      sampleCtx.drawImage(video, 0, 0, cols, ROWS);
+      render();
+    }
+  }
+}
+
+function renderImageData(d) {
+  const e = EFFECTS[currentEffect];
+  const n = CHARS.length - 1;
+
+  if (e.mode === 'gray') {
+    let out = '';
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < cols; x++) {
+        const sx = mirror ? cols - 1 - x : x;
+        const i = (y * cols + sx) << 2;
+        let lum = .299 * d[i] + .587 * d[i+1] + .114 * d[i+2];
+        lum = lum / 255 + brightnessVal;
+        if (invert) lum = 1 - lum;
+        lum = Math.min(1, Math.max(0, (lum - .5) * contrastVal + .5));
+        out += CHARS[Math.floor(lum * n)];
+      }
+      out += '\n';
+    }
+    ascii.textContent = out;
+  } else {
+    let out = '';
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < cols; x++) {
+        const sx = mirror ? cols - 1 - x : x;
+        const i = (y * cols + sx) << 2;
+        let r = d[i], g = d[i+1], b = d[i+2];
+        let lum = .299 * r + .587 * g + .114 * b;
+        lum = lum / 255 + brightnessVal;
+        if (invert) lum = 1 - lum;
+        lum = Math.min(1, Math.max(0, (lum - .5) * contrastVal + .5));
+        const char = CHARS[Math.floor(lum * n)];
+        if (e.mode === 'rand') {
+          const rr = Math.random() * 256 | 0;
+          const gg = Math.random() * 256 | 0;
+          const bb = Math.random() * 256 | 0;
+          out += `<span style="color:rgb(${rr},${gg},${bb})">${char}</span>`;
+        } else {
+          if (saturationVal !== 1) {
+            const gray = .299 * r + .587 * g + .114 * b;
+            r = gray + (r - gray) * saturationVal;
+            g = gray + (g - gray) * saturationVal;
+            b = gray + (b - gray) * saturationVal;
+            r = Math.min(255, Math.max(0, r));
+            g = Math.min(255, Math.max(0, g));
+            b = Math.min(255, Math.max(0, b));
+          }
+          out += `<span style="color:rgb(${r|0},${g|0},${b|0})">${char}</span>`;
+        }
+      }
+      out += '\n';
+    }
+    ascii.innerHTML = out;
+  }
+}
+
+function render() {
+  const d = sampleCtx.getImageData(0, 0, cols, ROWS).data;
+  renderImageData(d);
+}
+
+function process(now) {
   if (!running) return;
-  sampleCtx.drawImage(video, 0, 0, COLS, ROWS);
+  if (now - lastFrameTime < 1000 / fpsLimit) {
+    requestAnimationFrame(process);
+    return;
+  }
+  lastFrameTime = now;
+  sampleCtx.drawImage(video, 0, 0, cols, ROWS);
   render();
   requestAnimationFrame(process);
 }
@@ -198,6 +423,9 @@ function process() {
 function showContainer() {
   overlay.style.display = 'none';
   container.style.display = 'block';
+  panel.style.display = 'flex';
+  backBtn.style.display = 'block';
+  applyEffect();
   measureCharRatio();
   resize();
   window.addEventListener('resize', resize);
@@ -210,15 +438,14 @@ async function startWebcam() {
     await video.play();
 
     mode = 'webcam';
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
-    ROWS = Math.round(COLS * (vh / vw) * .55);
-    sample.width = COLS;
-    sample.height = ROWS;
-    pauseBtn.style.display = '';
+    sourceW = video.videoWidth;
+    sourceH = video.videoHeight;
+    ROWS = calcROWS(sourceW, sourceH);
+    resizeCanvas();
     showContainer();
     running = true;
-    process();
+    lastFrameTime = performance.now();
+    process(lastFrameTime);
   } catch (err) {
     overlay.innerHTML = '<h1 style="color:#c00">Errore</h1><p>' + err.message + '</p><p class="note" style="margin-top:1rem">Prova con Firefox, o apri il file con un server locale.</p>';
   }
@@ -227,12 +454,12 @@ async function startWebcam() {
 function loadPhoto(img) {
   mode = 'photo';
   photoImage = img;
-  ROWS = Math.round(COLS * (img.height / img.width) * .55);
-  sample.width = COLS;
-  sample.height = ROWS;
-  pauseBtn.style.display = 'none';
+  sourceW = img.width;
+  sourceH = img.height;
+  ROWS = calcROWS(sourceW, sourceH);
+  resizeCanvas();
   showContainer();
-  sampleCtx.drawImage(img, 0, 0, COLS, ROWS);
+  sampleCtx.drawImage(img, 0, 0, cols, ROWS);
   render();
 }
 
@@ -248,19 +475,115 @@ fileInput.addEventListener('change', (e) => {
   img.src = URL.createObjectURL(file);
 });
 
+backBtn.addEventListener('click', () => {
+  running = false;
+  if (mode === 'webcam') {
+    const stream = video.srcObject;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
+  }
+  mode = null;
+  photoImage = null;
+  container.style.display = 'none';
+  panel.style.display = 'none';
+  backBtn.style.display = 'none';
+  overlay.style.display = '';
+  window.removeEventListener('resize', resize);
+});
+
 pauseBtn.addEventListener('click', () => {
   running = !running;
   pauseBtn.textContent = running ? 'Pausa' : 'Riprendi';
-  if (running) process();
+  if (running) {
+    lastFrameTime = performance.now();
+    process(lastFrameTime);
+  }
 });
 
-const contrastSlider = document.getElementById('contrast');
-contrastSlider.addEventListener('input', () => {
-  contrastVal = contrastSlider.value / 100;
-  if (mode === 'photo' && photoImage) {
-    sampleCtx.drawImage(photoImage, 0, 0, COLS, ROWS);
-    render();
+// Effect chips
+document.querySelectorAll('#effectChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#effectChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentEffect = btn.dataset.effect;
+    applyEffect();
+    redraw();
+  });
+});
+
+// FPS chips
+document.querySelectorAll('#fpsChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#fpsChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    fpsLimit = parseInt(btn.dataset.fps);
+  });
+});
+
+// Brightness
+document.getElementById('brightness').addEventListener('input', function() {
+  brightnessVal = (this.value - 100) / 100;
+  redraw();
+});
+
+// Contrast (0-300 → 0-3, default 100→1)
+document.getElementById('contrast').addEventListener('input', function() {
+  contrastVal = this.value / 100;
+  redraw();
+});
+
+// Columns
+document.getElementById('colsSlider').addEventListener('input', function() {
+  cols = parseInt(this.value);
+  if (sourceW && sourceH) {
+    ROWS = calcROWS(sourceW, sourceH);
+    resizeCanvas();
+    measureCharRatio();
+    resize();
+    redraw();
   }
+});
+
+// Saturation
+document.getElementById('saturation').addEventListener('input', function() {
+  saturationVal = this.value / 100;
+  if (EFFECTS[currentEffect].mode !== 'gray') redraw();
+});
+
+// Panel resize
+const handle = document.getElementById('resizeHandle');
+let resizeStart = 0, resizeW = 210;
+handle.addEventListener('mousedown', (e) => {
+  resizeStart = e.clientX;
+  resizeW = panel.offsetWidth;
+  document.body.style.cursor = 'ew-resize';
+  document.body.style.userSelect = 'none';
+  const onMove = (ev) => {
+    const w = Math.min(420, Math.max(180, resizeW - (ev.clientX - resizeStart)));
+    panel.style.width = w + 'px';
+  };
+  const onUp = () => {
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+});
+
+// Mirror toggle
+document.getElementById('mirrorBtn').addEventListener('click', function() {
+  mirror = !mirror;
+  this.classList.toggle('on');
+  redraw();
+});
+
+// Invert toggle
+document.getElementById('invertBtn').addEventListener('click', function() {
+  invert = !invert;
+  this.classList.toggle('on');
+  redraw();
 });
 </script>
 </body>
