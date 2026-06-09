@@ -319,14 +319,14 @@ pre{
 #overlay .choices{
   display:flex;
   align-items:center;
-  gap:1rem;
+  gap:.6rem;
   width:100%
 }
 #overlay button{
   font-family:inherit;
-  font-size:var(--fs-base);
-  letter-spacing:.18em;
-  padding:.65rem 0;
+  font-size:var(--fs-sm);
+  letter-spacing:.12em;
+  padding:.6rem 0;
   background:transparent;
   color:var(--overlay-fg);
   border:0;
@@ -385,9 +385,11 @@ pre{
       <div class="term-line"><span class="hl">></span> v1.0 · ready  <span class="ok">[OK]</span></div>
     </div>
     <div class="choices">
-      <button id="start">WEBCAM</button>
+      <button id="startFront">FRONTALE</button>
       <span class="sep">//</span>
-      <button id="photoBtn">LOAD FILE</button>
+      <button id="startBack">POSTERIORE</button>
+      <span class="sep">//</span>
+      <button id="photoBtn">CARICA</button>
     </div>
     <div class="term-prompt">
       <span class="prompt">$</span>
@@ -395,7 +397,7 @@ pre{
       <span class="cursor"></span>
     </div>
   </div>
-  <p class="note">firefox recommended · local server required for chrome</p>
+  <p class="note">usa Firefox · HTTPS richiesto su mobile · locale per Chrome</p>
 </div>
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 
@@ -480,6 +482,7 @@ pre{
     <div class="tog-row">
       <button class="tog" id="mirrorBtn">Specchia</button>
       <button class="tog" id="invertBtn">Inverti</button>
+      <button class="tog" id="cameraBtn">Camera</button>
     </div>
     <button class="sec-btn" id="pauseBtn" style="margin-top:4px">Pausa</button>
     <button class="sec-btn" id="downloadBtn">Scarica foto</button>
@@ -534,6 +537,7 @@ let invert = false;
 let mode = null;
 let photoImage = null;
 let cropMode = 'original';
+let facingMode = 'environment';
 let currentEffect = 'crt-green';
 let lastFrameTime = 0;
 let sourceW = 0;
@@ -751,9 +755,10 @@ function showContainer() {
   window.addEventListener('resize', resize);
 }
 
-async function startWebcam() {
+async function startWebcam(facing) {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}});
+    facingMode = facing || facingMode;
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode, width:{ideal:1280}, height:{ideal:720}}});
     video.srcObject = stream;
     await video.play();
 
@@ -785,7 +790,8 @@ function loadPhoto(img) {
   render();
 }
 
-startBtn.addEventListener('click', startWebcam);
+document.getElementById('startFront').addEventListener('click', () => startWebcam('user'));
+document.getElementById('startBack').addEventListener('click', () => startWebcam('environment'));
 
 photoBtn.addEventListener('click', () => fileInput.click());
 
@@ -957,6 +963,17 @@ document.getElementById('mirrorBtn').addEventListener('click', function() {
   mirror = !mirror;
   this.classList.toggle('on');
   redraw();
+});
+
+// Camera switch
+document.getElementById('cameraBtn').addEventListener('click', function() {
+  if (mode !== 'webcam') return;
+  running = false;
+  const stream = video.srcObject;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  video.srcObject = null;
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  startWebcam(facingMode);
 });
 
 // Theme toggle
