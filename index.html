@@ -42,6 +42,18 @@ video{display:none}
   border-radius:4px
 }
 .controls input{width:120px}
+.controls button{
+  font-family:inherit;
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  background:#000;
+  color:#fff;
+  border:0;
+  padding:4px 12px;
+  cursor:pointer;
+  border-radius:2px
+}
 pre{
   font-family:inherit;
   font-weight:bold;
@@ -83,6 +95,8 @@ pre{
   transition:opacity .2s
 }
 #overlay button:hover{opacity:.7}
+.choices{display:flex;align-items:center;gap:1rem}
+.choices span{color:#ccc;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
 #overlay p.note{
   font-size:.7rem;
   color:#bbb;
@@ -94,9 +108,14 @@ pre{
 
 <div id="overlay">
   <h1>Webcam Alfoton</h1>
-  <button id="start">Avvia</button>
+  <div class="choices">
+    <button id="start">Webcam</button>
+    <span>o</span>
+    <button id="photoBtn">Carica foto</button>
+  </div>
   <p class="note">Servono Firefox o un server locale (file:// non funziona su Chrome)</p>
 </div>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
 
 <div id="container">
   <video id="video" autoplay playsinline muted></video>
@@ -104,31 +123,32 @@ pre{
   <div class="controls">
     <label for="contrast">Contrasto</label>
     <input type="range" id="contrast" min="0" max="300" value="100">
+    <button id="pauseBtn">Pausa</button>
   </div>
 </div>
 
 <script>
 const CHARS = '@MW%#&*o=-:. ';
+const COLS = 120;
 
 const video = document.getElementById('video');
 const ascii = document.getElementById('ascii');
 const overlay = document.getElementById('overlay');
 const container = document.getElementById('container');
 const startBtn = document.getElementById('start');
+const pauseBtn = document.getElementById('pauseBtn');
+const photoBtn = document.getElementById('photoBtn');
+const fileInput = document.getElementById('fileInput');
 
 const sample = document.createElement('canvas');
 const sampleCtx = sample.getContext('2d');
 
-const COLS = 120;
 let ROWS = 0;
 let running = false;
 let ratio = 0.6;
 let contrastVal = 1;
-
-const contrastSlider = document.getElementById('contrast');
-contrastSlider.addEventListener('input', () => {
-  contrastVal = contrastSlider.value / 100;
-});
+let mode = null;
+let photoImage = null;
 
 function measureCharRatio() {
   const el = document.createElement('pre');
@@ -152,13 +172,11 @@ function resize() {
   ascii.style.fontSize = calcFontSize() + 'px';
 }
 
-function process() {
-  if (!running) return;
-  sampleCtx.drawImage(video, 0, 0, COLS, ROWS);
+function render() {
   const d = sampleCtx.getImageData(0, 0, COLS, ROWS).data;
   let out = '';
   const n = CHARS.length - 1;
-    for (let y = 0; y < ROWS; y++) {
+  for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
       const i = (y * COLS + x) << 2;
       let lum = .299 * d[i] + .587 * d[i+1] + .114 * d[i+2];
@@ -168,29 +186,37 @@ function process() {
     out += '\n';
   }
   ascii.textContent = out;
+}
+
+function process() {
+  if (!running) return;
+  sampleCtx.drawImage(video, 0, 0, COLS, ROWS);
+  render();
   requestAnimationFrame(process);
 }
 
-async function start() {
+function showContainer() {
+  overlay.style.display = 'none';
+  container.style.display = 'block';
+  measureCharRatio();
+  resize();
+  window.addEventListener('resize', resize);
+}
+
+async function startWebcam() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}});
     video.srcObject = stream;
     await video.play();
 
+    mode = 'webcam';
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     ROWS = Math.round(COLS * (vh / vw) * .55);
-
     sample.width = COLS;
     sample.height = ROWS;
-
-    overlay.style.display = 'none';
-    container.style.display = 'block';
-
-    measureCharRatio();
-    resize();
-    window.addEventListener('resize', resize);
-
+    pauseBtn.style.display = '';
+    showContainer();
     running = true;
     process();
   } catch (err) {
@@ -198,7 +224,44 @@ async function start() {
   }
 }
 
-startBtn.addEventListener('click', start);
+function loadPhoto(img) {
+  mode = 'photo';
+  photoImage = img;
+  ROWS = Math.round(COLS * (img.height / img.width) * .55);
+  sample.width = COLS;
+  sample.height = ROWS;
+  pauseBtn.style.display = 'none';
+  showContainer();
+  sampleCtx.drawImage(img, 0, 0, COLS, ROWS);
+  render();
+}
+
+startBtn.addEventListener('click', startWebcam);
+
+photoBtn.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => loadPhoto(img);
+  img.src = URL.createObjectURL(file);
+});
+
+pauseBtn.addEventListener('click', () => {
+  running = !running;
+  pauseBtn.textContent = running ? 'Pausa' : 'Riprendi';
+  if (running) process();
+});
+
+const contrastSlider = document.getElementById('contrast');
+contrastSlider.addEventListener('input', () => {
+  contrastVal = contrastSlider.value / 100;
+  if (mode === 'photo' && photoImage) {
+    sampleCtx.drawImage(photoImage, 0, 0, COLS, ROWS);
+    render();
+  }
+});
 </script>
 </body>
 </html>
