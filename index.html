@@ -1,13 +1,43 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alfoton — ASCII Webcam</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#111;
+  --panel-bg:rgba(0,0,0,.92);
+  --panel-border:rgba(255,255,255,.06);
+  --text-muted:#555;
+  --text-dim:#888;
+  --text-bright:#fff;
+  --chip-border:rgba(255,255,255,.12);
+  --chip-hover:rgba(255,255,255,.3);
+  --slider-accent:#888;
+  --overlay-bg:#111;
+  --overlay-fg:#0f0;
+  --overlay-border:rgba(0,255,0,.3);
+  --overlay-muted:#0a0
+}
+[data-theme=light]{
+  --bg:#e8e8e8;
+  --panel-bg:rgba(255,255,255,.95);
+  --panel-border:rgba(0,0,0,.08);
+  --text-muted:#999;
+  --text-dim:#666;
+  --text-bright:#000;
+  --chip-border:rgba(0,0,0,.12);
+  --chip-hover:rgba(0,0,0,.3);
+  --slider-accent:#666;
+  --overlay-bg:#e8e8e8;
+  --overlay-fg:#333;
+  --overlay-border:rgba(0,0,0,.2);
+  --overlay-muted:#999
+}
 body{
-  background:#111;
+  background:var(--bg);
   display:flex;
   justify-content:center;
   align-items:center;
@@ -15,23 +45,29 @@ body{
   font-family:'SF Mono','Courier New','Liberation Mono',monospace;
   overflow:hidden
 }
-#backBtn{
+#backBtn,#themeBtn{
   position:fixed;
-  top:16px;
-  left:16px;
   z-index:30;
   font-family:inherit;
-  font-size:.7rem;
+  font-size:.6rem;
   text-transform:uppercase;
   letter-spacing:.1em;
   background:transparent;
-  color:#666;
-  border:0;
-  padding:6px 12px;
-  cursor:pointer;
-  display:none
+  padding:5px 10px;
+  cursor:pointer
 }
-#backBtn:hover{color:#fff}
+#backBtn{
+  top:16px;left:16px;display:none;
+  color:var(--text-muted);
+  border:1px solid var(--chip-border)
+}
+#backBtn:hover{color:var(--text-bright);border-color:var(--chip-hover)}
+#themeBtn{
+  bottom:16px;left:16px;
+  color:var(--text-bright);
+  border:1px solid var(--text-bright)
+}
+#themeBtn:hover{opacity:.6}
 #container{
   line-height:0;
   position:relative;
@@ -55,7 +91,7 @@ video{display:none}
   cursor:ew-resize;
   z-index:25
 }
-#resizeHandle:hover{background:rgba(255,255,255,.15)}
+#resizeHandle:hover{background:var(--chip-hover)}
 .panel{
   position:fixed;
   top:0;
@@ -64,74 +100,98 @@ video{display:none}
   width:210px;
   min-width:180px;
   max-width:420px;
-  background:rgba(0,0,0,.92);
-  border-left:1px solid rgba(255,255,255,.06);
+  background:var(--panel-bg);
+  border-left:1px solid var(--panel-border);
   z-index:20;
   padding:20px 14px;
   overflow-y:auto;
   display:flex;
   flex-direction:column;
   gap:14px;
-  display:none
+  display:none;
+  font-size:calc(var(--panel-scale, 1) * .7rem)
+}
+.scale-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:-4px
+}
+.scale-btn{
+  font-family:inherit;
+  font-size:.7rem;
+  background:transparent;
+  color:var(--text-muted);
+  border:1px solid var(--chip-border);
+  width:22px;height:22px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center
+}
+.scale-btn:hover{color:var(--text-bright);border-color:var(--chip-hover)}
+.scale-val{
+  font-size:.55rem;
+  color:var(--text-muted);
+  letter-spacing:.05em;
+  width:32px;text-align:center
 }
 .panel::-webkit-scrollbar{width:3px}
 .panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1)}
 .sec{display:flex;flex-direction:column;gap:5px}
 .sec-label{
-  font-size:.6rem;
+  font-size:inherit;
+  opacity:.5;
   text-transform:uppercase;
-  letter-spacing:.12em;
-  color:#555
+  letter-spacing:.12em
 }
 .chips{display:flex;gap:3px;flex-wrap:wrap}
 .chip{
   font-family:inherit;
-  font-size:.55rem;
+  font-size:inherit;
   text-transform:uppercase;
   letter-spacing:.08em;
   background:transparent;
-  color:#555;
-  border:1px solid rgba(255,255,255,.08);
-  padding:3px 7px;
+  color:var(--text-dim);
+  border:1px solid var(--chip-border);
+  padding:.25em .55em;
   cursor:pointer;
   white-space:nowrap
 }
-.chip:hover{color:#aaa;border-color:rgba(255,255,255,.2)}
-.chip.active{color:#fff;border-color:rgba(255,255,255,.4)}
+.chip:hover{color:var(--text-bright);border-color:var(--chip-hover)}
+.chip.active{color:var(--text-bright);border-color:var(--text-bright)}
 .sec input[type=range]{
   width:100%;
-  accent-color:#888;
+  accent-color:var(--slider-accent);
   height:4px
 }
 .sec input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#888;cursor:pointer}
 .sec input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#888;cursor:pointer;border:0}
 .tog{
   font-family:inherit;
-  font-size:.55rem;
+  font-size:inherit;
   text-transform:uppercase;
   letter-spacing:.1em;
   background:transparent;
-  color:#555;
-  border:1px solid rgba(255,255,255,.08);
-  padding:4px 10px;
+  color:var(--text-dim);
+  border:1px solid var(--chip-border);
+  padding:.35em .65em;
   cursor:pointer
 }
-.tog:hover{color:#aaa}
-.tog.on{color:#fff;border-color:rgba(255,255,255,.4)}
+.tog:hover{color:var(--text-bright)}
+.tog.on{color:var(--text-bright);border-color:var(--text-bright)}
 .tog-row{display:flex;gap:4px}
 .sec-btn{
   font-family:inherit;
-  font-size:.6rem;
+  font-size:inherit;
   text-transform:uppercase;
   letter-spacing:.1em;
   background:transparent;
-  color:#ccc;
-  border:1px solid rgba(255,255,255,.15);
-  padding:5px 12px;
+  color:var(--text-bright);
+  border:1px solid var(--chip-border);
+  padding:.4em .8em;
   cursor:pointer;
   width:100%
 }
-.sec-btn:hover{background:rgba(255,255,255,.06)}
+.sec-btn:hover{background:var(--panel-border)}
 pre{
   font-family:inherit;
   font-weight:bold;
@@ -148,7 +208,7 @@ pre{
   align-items:center;
   justify-content:center;
   gap:2rem;
-  background:#111;
+  background:var(--overlay-bg);
   z-index:10
 }
 #overlay h1{
@@ -156,8 +216,8 @@ pre{
   font-weight:700;
   text-transform:uppercase;
   letter-spacing:.2em;
-  color:#0f0;
-  text-shadow:0 0 8px rgba(0,255,0,.5)
+  color:var(--overlay-fg);
+  text-shadow:0 0 8px var(--overlay-fg)
 }
 #overlay button{
   font-family:inherit;
@@ -166,16 +226,16 @@ pre{
   letter-spacing:.15em;
   padding:.75rem 2rem;
   background:transparent;
-  color:#0f0;
-  border:1px solid rgba(0,255,0,.3);
+  color:var(--overlay-fg);
+  border:1px solid var(--overlay-border);
   cursor:pointer
 }
-#overlay button:hover{background:rgba(0,255,0,.1)}
+#overlay button:hover{background:var(--overlay-border)}
 .choices{display:flex;align-items:center;gap:1rem}
-.choices span{color:#0a0;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
+.choices span{color:var(--overlay-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
 #overlay p.note{
   font-size:.65rem;
-  color:#0a0;
+  color:var(--overlay-muted);
   margin-top:-1rem
 }
 </style>
@@ -194,6 +254,7 @@ pre{
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 
 <button id="backBtn">← Indietro</button>
+<button id="themeBtn">☾</button>
 
 <div id="container">
   <video id="video" autoplay playsinline muted></video>
@@ -202,6 +263,11 @@ pre{
 
 <div class="panel" id="panel">
   <div id="resizeHandle"></div>
+  <div class="scale-row">
+    <button class="scale-btn" id="zoomOut">−</button>
+    <span class="scale-val" id="scaleVal">100%</span>
+    <button class="scale-btn" id="zoomIn">+</button>
+  </div>
   <div class="sec">
     <span class="sec-label">Effetto</span>
     <div class="chips" id="effectChips">
@@ -550,6 +616,20 @@ document.getElementById('saturation').addEventListener('input', function() {
   if (EFFECTS[currentEffect].mode !== 'gray') redraw();
 });
 
+// Panel zoom
+let panelScale = 100;
+const scaleValEl = document.getElementById('scaleVal');
+document.getElementById('zoomIn').addEventListener('click', () => {
+  panelScale = Math.min(150, panelScale + 10);
+  panel.style.setProperty('--panel-scale', panelScale / 100);
+  scaleValEl.textContent = panelScale + '%';
+});
+document.getElementById('zoomOut').addEventListener('click', () => {
+  panelScale = Math.max(60, panelScale - 10);
+  panel.style.setProperty('--panel-scale', panelScale / 100);
+  scaleValEl.textContent = panelScale + '%';
+});
+
 // Panel resize
 const handle = document.getElementById('resizeHandle');
 let resizeStart = 0, resizeW = 210;
@@ -577,6 +657,14 @@ document.getElementById('mirrorBtn').addEventListener('click', function() {
   mirror = !mirror;
   this.classList.toggle('on');
   redraw();
+});
+
+// Theme toggle
+document.getElementById('themeBtn').addEventListener('click', function() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  this.textContent = isDark ? '☀' : '☾';
 });
 
 // Invert toggle
